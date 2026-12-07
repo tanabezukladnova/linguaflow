@@ -53,3 +53,23 @@ button:hover {
 #status {
     color: #16a34a;
 }
+
+.language-selector {
+    margin: 30px 0;
+}
+
+.language-selector label {
+    display: block;
+    margin-bottom: 12px;
+    font-weight: bold;
+}
+
+.language-selector select {
+    padding: 12px;
+    width: 100%;
+    max-width: 300px;
+    border: 1px solid #dddddd;
+    border-radius: 8px;
+    background-color: white;
+    font-size: 16px;
+}
