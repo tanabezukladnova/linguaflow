@@ -1,7 +1,9 @@
 import os
 
 from dotenv import load_dotenv
+from fastapi import HTTPException
 from sqlalchemy import create_engine, URL
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 load_dotenv()
@@ -32,5 +34,11 @@ class Base(DeclarativeBase):
 
 
 def get_db():
-    with SessionLocal() as db:
-        yield db
+    try:
+        with SessionLocal() as db:
+            yield db
+    except SQLAlchemyError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="Database unavailable"
+        ) from exc

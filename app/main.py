@@ -13,12 +13,19 @@ from app.database import get_db
 from app.models import Language
 from app.schemas import LanguageResponse
 
+from fastapi.responses import RedirectResponse
+
+from app.routers import auth
+from app.models import User
+from app.security import get_optional_user
+
 
 app = FastAPI(
     title="LinguaFlow",
     description="Приложение для изучения иностранных языков",
     version="0.1.0"
 )
+app.include_router(auth.router)
 
 base_dir = Path(__file__).resolve().parent
 
@@ -87,4 +94,50 @@ def get_languages(db: Session = Depends(get_db)):
         )
 
     
+@app.get("/register")
+def register_page(request: Request):
 
+    return templates.TemplateResponse(
+        request=request,
+        name="register.html",
+        context={
+            "title": "Регистрация"
+        }
+    )
+
+
+@app.get("/login")
+def login_page(request: Request):
+
+    return templates.TemplateResponse(
+        request=request,
+        name="login.html",
+        context={
+            "title": "Вход"
+        }
+    )
+
+
+@app.get("/dashboard")
+def dashboard_page(
+    request: Request,
+    user: User | None = Depends(get_optional_user)
+):
+
+    if user is None:
+        return RedirectResponse(
+            url="/login",
+            status_code=303
+        )
+
+    return templates.TemplateResponse(
+        request=request,
+        name="dashboard.html",
+        context={
+            "title": "Личный кабинет",
+            "user": user
+        },
+        headers={
+            "Cache-Control": "no-store"
+        }
+    )

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>{{ title }} — LinguaFlow</title>
+
+    <link rel="stylesheet"
+          href="/static/css/style.css">
+</head>
+
+<body>
+
+    <header class="dashboard-header">
+
+        <a href="/" class="logo">
+            LinguaFlow
+        </a>
+
+        <button id="logout-button">
+            Выйти
+        </button>
+
+    </header>
+
+    <main class="dashboard">
+
+        <span class="eyebrow">ТВОЁ ПРОСТРАНСТВО</span>
+
+        <h1>Привет, {{ user.username }}!</h1>
+
+        <p>
+            Продолжай изучать языки в своём темпе.
+        </p>
+
+        <div class="dashboard-grid">
+
+            <div class="dashboard-card">
+                <h2>Мои коллекции</h2>
+                <p>Твои персональные словари</p>
+            </div>
+
+            <div class="dashboard-card">
+                <h2>Повторение</h2>
+                <p>Закрепляй изученные слова</p>
+            </div>
+
+            <div class="dashboard-card">
+                <h2>Статистика</h2>
+                <p>Отслеживай свой прогресс</p>
+            </div>
+
+        </div>
+
+        {% if user.role == "admin" %}
+
+            <div class="dashboard-card">
+                <h2>Администрирование</h2>
+                <p>Управление приложением</p>
+            </div>
+
+        {% endif %}
+
+        <p id="auth-message"
+           class="auth-message"
+           role="alert"></p>
+
+    </main>
+
+    <script src="/static/js/auth.js"></script>
+
+</body>
+
+</html>
