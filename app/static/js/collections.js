@@ -13,6 +13,7 @@
     let editingId = null;
     let requestId = 0;
     const errors = {
+        "Нельзя изменить язык непустой коллекции": "Язык можно изменить только у пустой коллекции.",
         "Collection with this name already exists for this language": "Коллекция с таким названием для этого языка уже существует.",
         "Collection not found": "Коллекция не найдена. Возможно, она уже удалена.",
         "Language not found": "Выбранный язык не найден.",
@@ -41,6 +42,7 @@
     function resetForm() {
         editingId = null;
         form.reset();
+        language.disabled = false;
         name.setCustomValidity("");
         title.textContent = "Новая коллекция";
         save.textContent = "Создать";
@@ -52,6 +54,7 @@
         name.setCustomValidity("");
         name.value = collection.name;
         language.value = collection.language_id;
+        language.disabled = collection.word_count > 0;
         description.value = collection.description || "";
         title.textContent = "Редактирование коллекции";
         save.textContent = "Сохранить";
@@ -97,7 +100,12 @@
             }
         });
         actions.append(editButton, remove);
-        article.append(badge, heading, text, actions);
+        const open = document.createElement("a");
+        open.href = `/collections/${collection.id}`;
+        open.textContent = "Открыть словарь";
+        const count = document.createElement("p");
+        count.textContent = `Слов: ${collection.word_count}`;
+        article.append(badge, heading, text, count, open, actions);
         return article;
     }
 

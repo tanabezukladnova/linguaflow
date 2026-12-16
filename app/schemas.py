@@ -81,11 +81,38 @@ class CollectionUpdate(CollectionCreate):
 
 
 class CollectionResponse(BaseModel):
+    word_count: int
     id: int
     name: str
     description: str | None
     language_id: int
     language: LanguageResponse
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+WordText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=255)]
+
+
+class WordCreate(BaseModel):
+    original: WordText
+    translation: WordText
+    example: str | None = Field(default=None, max_length=2000)
+
+    model_config = ConfigDict(extra="forbid")
+
+
+class WordUpdate(WordCreate):
+    pass
+
+
+class WordResponse(BaseModel):
+    id: int
+    collection_id: int
+    original: str
+    translation: str
+    example: str | None
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)

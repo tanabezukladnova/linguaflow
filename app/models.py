@@ -11,9 +11,9 @@ from sqlalchemy import (
     CheckConstraint,
     UniqueConstraint,
     Index,
-    func
+    func, select
 )
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.orm import Mapped, column_property, mapped_column, relationship
 
 from app.database import Base
 
@@ -143,6 +143,11 @@ class Word(Base):
 
     original: Mapped[str] = mapped_column(String(255))
 
+    collection: Mapped["Collection"] = relationship()
+    progress: Mapped["WordProgress | None"] = relationship(
+        cascade="all, delete-orphan", passive_deletes=True
+    )
+
     translation: Mapped[str] = mapped_column(String(255))
 
     example: Mapped[str | None] = mapped_column(Text)
@@ -196,6 +201,14 @@ class WordProgress(Base):
 
 
 # история повторений
+Collection.word_count = column_property(
+    select(func.count(Word.id))
+    .where(Word.collection_id == Collection.id)
+    .correlate_except(Word)
+    .scalar_subquery()
+)
+
+
 class ReviewHistory(Base):
     __tablename__ = "review_history"
 

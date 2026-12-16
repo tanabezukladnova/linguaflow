@@ -6,7 +6,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.models import Collection, Language, User
+from app.models import Collection, Language, User, Word
 from app.schemas import CollectionCreate, CollectionResponse, CollectionUpdate
 from app.security import get_current_user, require_csrf_header
 
@@ -36,11 +36,14 @@ WRITE_RESPONSES = {
 }
 
 
-def get_owned_collection(db: Session, collection_id: int, user_id: int) -> Collection:
-    collection = db.scalar(select(Collection).where(
+def get_owned_collection(db: Session, collection_id: int, user_id: int, *, lock=False) -> Collection:
+    query = select(Collection).where(
         Collection.id == collection_id,
         Collection.user_id == user_id
-    ))
+    )
+    if lock:
+        query = query.with_for_update()
+    collection = db.scalar(query)
     if collection is None:
         raise HTTPException(status_code=404, detail="Collection not found")
     return collection
@@ -99,8 +102,12 @@ def create_collection(data: CollectionCreate, db: Database, user: CurrentUser):
 def update_collection(
     collection_id: CollectionId, data: CollectionUpdate, db: Database, user: CurrentUser
 ):
-    collection = get_owned_collection(db, collection_id, user.id)
+    collection = get_owned_collection(db, collection_id, user.id, lock=True)
     check_language(db, data.language_id)
+    if collection.language_id != data.language_id:
+        has_words = db.scalar(select(Word.id).where(Word.collection_id == collection_id).limit(1))
+        if has_words is not None:
+            raise HTTPException(409, "Нельзя изменить язык непустой коллекции")
     for field, value in data.model_dump().items():
         setattr(collection, field, value)
     return save_collection(db, collection)

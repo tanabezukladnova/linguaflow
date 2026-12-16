@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ collection.name }} — LinguaFlow</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script defer src="/static/js/auth.js"></script>
+    <script defer src="/static/js/words.js"></script>
+</head>
+<body>
+    <header class="dashboard-header">
+        <a class="logo" href="/dashboard">LinguaFlow</a>
+        <button id="logout-button">Выйти</button>
+    </header>
+    <main class="dashboard collections-page" data-collection-id="{{ collection.id }}">
+        <a href="/collections">← Мои коллекции</a>
+        <h1>{{ collection.name }}</h1>
+        <p>{{ collection.language.name }} · Слов: <span id="word-count">{{ collection.word_count }}</span></p>
+        {% if collection.description %}<p>{{ collection.description }}</p>{% endif %}
+        <p id="auth-message" role="alert"></p>
+        <section class="collection-panel">
+            <h2 id="form-title">Новое слово</h2>
+            <form id="word-form" class="collection-form">
+                <label for="original">Иностранное слово</label>
+                <input id="original" name="original" required maxlength="255">
+                <label for="translation">Перевод</label>
+                <input id="translation" name="translation" required maxlength="255">
+                <label for="example">Пример употребления</label>
+                <textarea id="example" name="example" maxlength="2000" rows="2"></textarea>
+                <div class="collection-actions">
+                    <button id="save">Добавить</button>
+                    <button id="cancel" type="button" class="secondary-button" hidden>Отменить</button>
+                </div>
+            </form>
+        </section>
+        <p id="message" role="status"></p>
+        <div class="collection-form">
+            <label for="search">Поиск по слову или переводу</label>
+            <input id="search" type="search" maxlength="255">
+        </div>
+        <p id="status-words" role="status"></p>
+        <div id="words" class="dashboard-grid"></div>
+        <template id="word-card">
+            <article class="dashboard-card collection-card">
+                <h2></h2><p class="translation"></p><p class="example"></p>
+                <div class="collection-actions">
+                    <button type="button" class="edit">Изменить</button>
+                    <button type="button" class="danger-button">Удалить</button>
+                </div>
+            </article>
+        </template>
+    </main>
+</body>
+</html>
