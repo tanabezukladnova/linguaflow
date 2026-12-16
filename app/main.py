@@ -15,7 +15,7 @@ from app.schemas import LanguageResponse
 
 from fastapi.responses import RedirectResponse
 
-from app.routers import auth
+from app.routers import auth, collections
 from app.models import User
 from app.security import get_optional_user
 
@@ -26,6 +26,7 @@ app = FastAPI(
     version="0.1.0"
 )
 app.include_router(auth.router)
+app.include_router(collections.router)
 
 base_dir = Path(__file__).resolve().parent
 
@@ -38,6 +39,22 @@ app.mount(
 templates = Jinja2Templates(
     directory=base_dir / "templates"
 )
+
+
+@app.get("/collections")
+def collections_page(
+    request: Request,
+    user: User | None = Depends(get_optional_user)
+):
+    if user is None:
+        return RedirectResponse(url="/login", status_code=303)
+
+    return templates.TemplateResponse(
+        request=request,
+        name="collections.html",
+        context={"title": "Мои коллекции", "user": user},
+        headers={"Cache-Control": "no-store"}
+    )
 
 
 # главная страница

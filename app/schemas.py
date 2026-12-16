@@ -10,7 +10,9 @@
 
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints
+
+from typing import Annotated
 
 
 class LanguageResponse(BaseModel):
@@ -50,6 +52,40 @@ class UserResponse(BaseModel):
     username: str
     email: EmailStr
     role: str
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+class CollectionCreate(BaseModel):
+    name: Annotated[
+        str,
+        StringConstraints(
+            strip_whitespace=True,
+            min_length=1,
+            max_length=100
+        )
+    ]
+
+    language_id: int = Field(gt=0)
+
+    description: str | None = Field(
+        default=None,
+        max_length=2000
+    )
+
+    model_config = ConfigDict(extra="forbid")
+
+
+class CollectionUpdate(CollectionCreate):
+    pass
+
+
+class CollectionResponse(BaseModel):
+    id: int
+    name: str
+    description: str | None
+    language_id: int
+    language: LanguageResponse
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
