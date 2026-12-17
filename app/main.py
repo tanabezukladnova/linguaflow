@@ -1,7 +1,7 @@
 
 from pathlib import Path
 
-from fastapi import FastAPI, Request, Depends, HTTPException
+from fastapi import FastAPI, Request, Depends, HTTPException, Query
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
@@ -15,7 +15,7 @@ from app.schemas import LanguageResponse
 
 from fastapi.responses import RedirectResponse
 
-from app.routers import auth, collections, reviews, words
+from app.routers import auth, collections, reviews, statistics, words
 from app.models import User
 from app.security import get_optional_user
 
@@ -28,10 +28,8 @@ app = FastAPI(
 app.include_router(auth.router)
 app.include_router(collections.router)
 app.include_router(words.router)
-app.include_router(auth.router)
-app.include_router(collections.router)
-app.include_router(words.router)
 app.include_router(reviews.router)
+app.include_router(statistics.router)
 
 base_dir = Path(__file__).resolve().parent
 
@@ -182,7 +180,7 @@ def dashboard_page(
 @app.get("/review")
 def review_page(
     request: Request,
-    collection_id: int | None = None,
+    collection_id: int | None = Query(default=None, gt=0),
     db: Session = Depends(get_db),
     user: User | None = Depends(get_optional_user)
 ):
@@ -199,9 +197,9 @@ def review_page(
     if collection_id is not None:
 
         collection = collections.get_owned_collection(
+            db,
             collection_id,
-            user.id,
-            db
+            user.id
         )
 
     return templates.TemplateResponse(
@@ -211,6 +209,33 @@ def review_page(
             "title": "Повторение слов",
             "user": user,
             "collection": collection
+        },
+        headers={
+            "Cache-Control": "no-store"
+        }
+    )
+
+
+
+# Статистика обучения
+@app.get("/statistics")
+def statistics_page(
+    request: Request,
+    user: User | None = Depends(get_optional_user)
+):
+
+    if user is None:
+        return RedirectResponse(
+            url="/login",
+            status_code=303
+        )
+
+    return templates.TemplateResponse(
+        request=request,
+        name="statistics.html",
+        context={
+            "title": "Статистика обучения",
+            "user": user
         },
         headers={
             "Cache-Control": "no-store"

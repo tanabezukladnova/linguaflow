@@ -8,7 +8,7 @@
 #     name: str
 #     code: str
 
-from datetime import datetime
+from datetime import date, datetime
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints
 
@@ -144,3 +144,42 @@ class ReviewResult(BaseModel):
     interval_days: int
     next_review: datetime
     last_review: datetime
+
+
+class StatisticsSummary(BaseModel):
+    collection_count: int
+    total_words: int
+    new_words: int
+    learning_words: int
+    mastered_words: int
+    due_words: int
+    total_reviews: int
+    correct_reviews: int
+    incorrect_reviews: int
+    accuracy_percent: float | None
+
+
+class CollectionStatistics(BaseModel):
+    collection_id: int
+    name: str
+    language_name: str
+    total_words: int
+    new_words: int
+    learning_words: int
+    mastered_words: int
+    due_words: int
+    mastered_percent: float
+
+
+class DailyStatistics(BaseModel):
+    day: date
+    total: int
+    correct: int
+    incorrect: int
+
+
+class StatisticsResponse(BaseModel):
+    summary: StatisticsSummary
+    collections: list[CollectionStatistics]
+    activity: list[DailyStatistics]
+    days: int

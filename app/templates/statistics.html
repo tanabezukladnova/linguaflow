@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title }} — LinguaFlow</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script defer src="/static/js/auth.js"></script>
+    <script defer src="/static/js/statistics.js"></script>
+</head>
+<body>
+    <header class="dashboard-header">
+        <a class="logo" href="/dashboard">LinguaFlow</a>
+        <button id="logout-button" type="button">Выйти</button>
+    </header>
+    <main class="statistics-page">
+        <a href="/dashboard">← Личный кабинет</a>
+        <h1>Статистика обучения</h1>
+        <p id="auth-message" class="auth-message" role="alert"></p>
+        <p id="statistics-message" role="status">Загружаем статистику…</p>
+        <div id="statistics-summary" class="statistics-grid"></div>
+        <section class="statistics-panel" aria-labelledby="activity-title">
+            <div class="statistics-toolbar">
+                <h2 id="activity-title">Активность</h2>
+                <label for="statistics-days">Период</label>
+                <select id="statistics-days">
+                    <option value="7">7 дней</option>
+                    <option value="14">14 дней</option>
+                    <option value="30">30 дней</option>
+                </select>
+            </div>
+            <div class="chart-legend">
+                <span><i class="legend-correct"></i>Помню</span>
+                <span><i class="legend-incorrect"></i>Не помню</span>
+            </div>
+            <div id="statistics-activity" class="activity-chart"></div>
+            <p class="statistics-caption">Даты указаны по UTC.</p>
+        </section>
+        <section class="statistics-panel" aria-labelledby="collections-title">
+            <h2 id="collections-title">Прогресс по коллекциям</h2>
+            <div id="statistics-collections"></div>
+        </section>
+    </main>
+</body>
+</html>

@@ -1,9 +1,12 @@
-from datetime import datetime, timedelta
+from contextlib import ExitStack
+from datetime import datetime, timedelta, timezone
 
 import pytest
+from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.main import app
 from app.models import ReviewHistory, WordProgress
 from app.security import COOKIE_NAME
 
@@ -79,64 +82,25 @@ def test_review_pages_and_api_respect_collection_ownership(context):
     assert client.get("/api/review", params={"collection_id": collection_id}).status_code == 404
     assert client.post(f"/api/review/{word_id}", headers=CSRF, json={"is_correct": True}).status_code == 404
 
-from datetime import datetime, timedelta, timezone
+@pytest.fixture
+def create_client(context):
+    _, _, _, tokens, _ = context
+    available_tokens = iter(tokens)
+    with ExitStack() as stack:
+        def make_client():
+            client = stack.enter_context(TestClient(app))
+            client.cookies.set(COOKIE_NAME, next(available_tokens))
+            return client
 
-from sqlalchemy import select
-
-from app.database import SessionLocal
-
-from app.models import (
-    WordProgress,
-    ReviewHistory
-)
-
-
-HEADERS = {
-    "X-CSRF-Protection": "1"
-}
+        yield make_client
 
 
-def create_word(client, collection_name="Review Test"):
-
-    languages = client.get("/api/languages").json()
-
-    language = next(
-        item for item in languages
-        if item["code"] == "de"
-    )
-
-    response = client.post(
-        "/api/collections",
-        json={
-            "name": collection_name,
-            "language_id": language["id"]
-        },
-        headers=HEADERS
-    )
-
-    assert response.status_code == 201
-
-    collection_id = response.json()["id"]
-
-    response = client.post(
-        f"/api/collections/{collection_id}/words",
-        json={
-            "original": "lernen",
-            "translation": "учиться"
-        },
-        headers=HEADERS
-    )
-
-    assert response.status_code == 201
-
-    return response.json()["id"], collection_id
-
-
-def test_correct_review(create_client):
+def test_correct_review(create_client, context):
 
     client = create_client()
 
-    word_id, collection_id = create_word(client)
+    _, connection, languages, _, _ = context
+    _, word_id = create_word(client, languages[0], "Review Test")
 
     response = client.get("/api/review")
 
@@ -147,7 +111,7 @@ def test_correct_review(create_client):
     response = client.post(
         f"/api/review/{word_id}",
         json={"is_correct": True},
-        headers=HEADERS
+        headers=CSRF
     )
 
     assert response.status_code == 200
@@ -164,12 +128,12 @@ def test_correct_review(create_client):
     response = client.post(
         f"/api/review/{word_id}",
         json={"is_correct": True},
-        headers=HEADERS
+        headers=CSRF
     )
 
     assert response.status_code == 409
 
-    with SessionLocal() as db:
+    with Session(connection, join_transaction_mode="create_savepoint") as db:
 
         history = db.scalars(
             select(ReviewHistory).where(
@@ -182,13 +146,14 @@ def test_correct_review(create_client):
         assert history[0].is_correct is True
 
 
-def test_wrong_review(create_client):
+def test_wrong_review(create_client, context):
 
     client = create_client()
 
-    word_id, collection_id = create_word(client)
+    _, connection, languages, _, _ = context
+    _, word_id = create_word(client, languages[0], "Review Test")
 
-    with SessionLocal() as db:
+    with Session(connection, join_transaction_mode="create_savepoint") as db:
 
         progress = db.scalar(
             select(WordProgress).where(
@@ -210,7 +175,7 @@ def test_wrong_review(create_client):
     response = client.post(
         f"/api/review/{word_id}",
         json={"is_correct": False},
-        headers=HEADERS
+        headers=CSRF
     )
 
     assert response.status_code == 200
@@ -221,7 +186,7 @@ def test_wrong_review(create_client):
 
     assert result["repetition_count"] == 4
 
-    with SessionLocal() as db:
+    with Session(connection, join_transaction_mode="create_savepoint") as db:
 
         progress = db.scalar(
             select(WordProgress).where(
@@ -234,15 +199,13 @@ def test_wrong_review(create_client):
         ) == timedelta(minutes=10)
 
 
-def test_review_owner(create_client):
+def test_review_owner(create_client, context):
 
     first_client = create_client()
 
     second_client = create_client()
 
-    word_id, collection_id = create_word(
-        first_client
-    )
+    collection_id, word_id = create_word(first_client, context[2][0], "Review Test")
 
     response = second_client.get("/api/review")
 
@@ -260,25 +223,19 @@ def test_review_owner(create_client):
     response = second_client.post(
         f"/api/review/{word_id}",
         json={"is_correct": True},
-        headers=HEADERS
+        headers=CSRF
     )
 
     assert response.status_code == 404
 
 
-def test_review_collection_filter(create_client):
+def test_review_collection_filter(create_client, context):
 
     client = create_client()
 
-    first_word_id, first_collection_id = create_word(
-        client,
-        "First collection"
-    )
-
-    second_word_id, second_collection_id = create_word(
-        client,
-        "Second collection"
-    )
+    language_id = context[2][0]
+    first_collection_id, first_word_id = create_word(client, language_id, "First collection")
+    create_word(client, language_id, "Second collection")
 
     response = client.get("/api/review")
 

@@ -69,9 +69,9 @@ def get_review_words(
     if collection_id is not None:
 
         get_owned_collection(
+            db,
             collection_id,
-            user.id,
-            db
+            user.id
         )
 
     now = datetime.now(timezone.utc)
