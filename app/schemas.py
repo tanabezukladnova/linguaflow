@@ -122,3 +122,25 @@ class WordImportResponse(BaseModel):
     total: int
     added: int
     skipped: int
+
+
+class ReviewCardResponse(BaseModel):
+    word: WordResponse
+    collection_name: str
+    language_name: str
+    next_review: datetime
+
+
+class ReviewAnswer(BaseModel):
+    is_correct: bool = Field(strict=True)
+
+    model_config = ConfigDict(extra="forbid")
+
+
+class ReviewResult(BaseModel):
+    word_id: int
+    is_correct: bool
+    repetition_count: int
+    interval_days: int
+    next_review: datetime
+    last_review: datetime

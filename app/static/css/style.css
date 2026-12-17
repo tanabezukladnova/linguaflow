@@ -233,6 +233,23 @@ button:hover {
     margin-top: 16px;
 }
 
+.review-page {
+    max-width: 720px;
+}
+
+.review-page .collection-panel {
+    overflow-wrap: anywhere;
+}
+
+#review-answer p {
+    white-space: pre-wrap;
+}
+
+#review-translation {
+    color: #202534;
+    font-weight: 600;
+}
+
 @media (max-width: 500px) {
 
     .auth-card {

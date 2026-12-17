@@ -15,7 +15,7 @@ from app.schemas import LanguageResponse
 
 from fastapi.responses import RedirectResponse
 
-from app.routers import auth, collections, words
+from app.routers import auth, collections, reviews, words
 from app.models import User
 from app.security import get_optional_user
 
@@ -28,6 +28,10 @@ app = FastAPI(
 app.include_router(auth.router)
 app.include_router(collections.router)
 app.include_router(words.router)
+app.include_router(auth.router)
+app.include_router(collections.router)
+app.include_router(words.router)
+app.include_router(reviews.router)
 
 base_dir = Path(__file__).resolve().parent
 
@@ -168,6 +172,45 @@ def dashboard_page(
         context={
             "title": "Личный кабинет",
             "user": user
+        },
+        headers={
+            "Cache-Control": "no-store"
+        }
+    )
+
+
+@app.get("/review")
+def review_page(
+    request: Request,
+    collection_id: int | None = None,
+    db: Session = Depends(get_db),
+    user: User | None = Depends(get_optional_user)
+):
+
+    if user is None:
+
+        return RedirectResponse(
+            url="/login",
+            status_code=303
+        )
+
+    collection = None
+
+    if collection_id is not None:
+
+        collection = collections.get_owned_collection(
+            collection_id,
+            user.id,
+            db
+        )
+
+    return templates.TemplateResponse(
+        request=request,
+        name="review.html",
+        context={
+            "title": "Повторение слов",
+            "user": user,
+            "collection": collection
         },
         headers={
             "Cache-Control": "no-store"

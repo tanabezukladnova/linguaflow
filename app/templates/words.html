@@ -17,6 +17,9 @@
         <a href="/collections">← Мои коллекции</a>
         <h1>{{ collection.name }}</h1>
         <p>{{ collection.language.name }} · Слов: <span id="word-count">{{ collection.word_count }}</span></p>
+        <a href="/review?collection_id={{ collection.id }}" class="open-collection">
+            Повторить слова этой коллекции →
+        </a>
         {% if collection.description %}<p>{{ collection.description }}</p>{% endif %}
         <p id="auth-message" role="alert"></p>
         <section class="collection-panel">

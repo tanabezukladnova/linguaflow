@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Повторение — LinguaFlow</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script defer src="/static/js/auth.js"></script>
+    <script defer src="/static/js/review.js"></script>
+</head>
+<body>
+    <header class="dashboard-header">
+        <a class="logo" href="/dashboard">LinguaFlow</a>
+        <button id="logout-button" type="button">Выйти</button>
+    </header>
+    <main id="review" class="dashboard collections-page review-page"
+          data-collection-id="{{ collection.id if collection else '' }}">
+        {% if collection %}
+            <a href="/collections/{{ collection.id }}">← К словарю</a>
+        {% else %}
+            <a href="/dashboard">← Личный кабинет</a>
+        {% endif %}
+        <h1>Повторение</h1>
+        {% if collection %}<p>{{ collection.name }}</p>{% endif %}
+        <p id="auth-message" class="auth-message" role="alert"></p>
+        <p id="review-status" role="status">Загружаем слова…</p>
+        <section id="review-card" class="collection-panel" aria-labelledby="review-original" hidden>
+            <p id="review-context"></p>
+            <h2 id="review-original" tabindex="-1"></h2>
+            <div id="review-answer" hidden>
+                <p id="review-translation"></p>
+                <p id="review-example"></p>
+                <div class="collection-actions">
+                    <button id="review-remember" type="button">Помню</button>
+                    <button id="review-forget" class="secondary-button" type="button">Не помню</button>
+                </div>
+            </div>
+            <button id="review-reveal" type="button">Показать перевод</button>
+        </section>
+        <button id="review-reload" type="button" class="secondary-button" hidden>Обновить список</button>
+    </main>
+</body>
+</html>
