@@ -34,6 +34,21 @@
                 </div>
             </form>
         </section>
+        <section class="collection-panel csv-import" aria-labelledby="csv-title">
+            <h2 id="csv-title">Импорт из CSV</h2>
+            <form id="csv-import-form" class="collection-form"
+                  action="/api/collections/{{ collection.id }}/import" method="post" enctype="multipart/form-data">
+                <label for="csv-file">Файл со словами</label>
+                <input id="csv-file" name="file" type="file" accept=".csv,text/csv"
+                       aria-describedby="csv-hint" required>
+                <p id="csv-hint">UTF-8, до 1 МБ и 1000 слов. Обязательные столбцы — original и translation. Столбец example можно пропустить.</p>
+                <div class="collection-actions">
+                    <button id="csv-submit" type="submit">Импортировать</button>
+                    <a href="/static/examples/words.csv" download>Скачать пример CSV</a>
+                </div>
+            </form>
+            <p id="csv-result" role="status"></p>
+        </section>
         <p id="message" role="status"></p>
         <div class="collection-form">
             <label for="search">Поиск по слову или переводу</label>

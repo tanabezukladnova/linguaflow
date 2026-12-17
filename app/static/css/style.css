@@ -217,6 +217,22 @@ button:hover {
     font-size: 14px;
 }
 
+.csv-import {
+    margin: 24px 0;
+}
+
+.csv-import .collection-actions {
+    align-items: center;
+}
+
+.csv-import p {
+    margin: 0;
+}
+
+#csv-result:not(:empty) {
+    margin-top: 16px;
+}
+
 @media (max-width: 500px) {
 
     .auth-card {

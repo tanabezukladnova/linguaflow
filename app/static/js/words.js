@@ -8,10 +8,14 @@
     let revision = 0;
 
     async function request(url, method = "GET", data) {
+        const headers = {};
+        if (method !== "GET") headers["X-CSRF-Protection"] = "1";
+        const multipart = data instanceof FormData;
+        if (data && !multipart) headers["Content-Type"] = "application/json";
         const response = await fetch(url, {
             method,
-            headers: method === "GET" ? {} : {"Content-Type": "application/json", "X-CSRF-Protection": "1"},
-            body: data && JSON.stringify(data)
+            headers,
+            body: multipart ? data : data && JSON.stringify(data)
         });
         if (response.status === 401) location.assign("/login");
         if (!response.ok) {
@@ -95,6 +99,29 @@
             byId("save").disabled = false;
         }
     };
+    const importForm = byId("csv-import-form");
+    const importButton = byId("csv-submit");
+    const importResult = byId("csv-result");
+
+    importForm.addEventListener("submit", async event => {
+        event.preventDefault();
+        if (importButton.disabled) return;
+        importButton.disabled = true;
+        importResult.textContent = "Импортируем слова…";
+        try {
+            const {total, added, skipped} = await request(
+                importForm.action, "POST", new FormData(importForm)
+            );
+            importResult.textContent = `Обработано: ${total}. Добавлено: ${added}. Пропущено дубликатов: ${skipped}.`;
+            importForm.reset();
+            search.value = "";
+            await refresh();
+        } catch (error) {
+            importResult.textContent = error.message;
+        } finally {
+            importButton.disabled = false;
+        }
+    });
     byId("cancel").onclick = () => setEditor(null);
     let timer;
     search.oninput = () => {

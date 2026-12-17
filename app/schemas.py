@@ -116,3 +116,9 @@ class WordResponse(BaseModel):
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class WordImportResponse(BaseModel):
+    total: int
+    added: int
+    skipped: int
