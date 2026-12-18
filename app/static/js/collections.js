@@ -45,7 +45,7 @@
         language.disabled = false;
         name.setCustomValidity("");
         title.textContent = "Новая коллекция";
-        save.textContent = "Создать";
+        save.textContent = "Создать коллекцию";
         cancel.hidden = true;
     }
 
@@ -66,11 +66,11 @@
 
     function card(collection) {
         const article = document.createElement("article");
-        article.className = "dashboard-card collection-card";
-        const heading = document.createElement("h2");
+        article.className = "collection-card";
+        const heading = document.createElement("h3");
         heading.textContent = collection.name;
         const badge = document.createElement("span");
-        badge.className = "language-badge";
+        badge.className = "collection-language";
         badge.textContent = collection.language.name;
         const text = document.createElement("p");
         text.textContent = collection.description || "Без описания";
@@ -78,6 +78,7 @@
         actions.className = "collection-actions";
         const editButton = document.createElement("button");
         editButton.type = "button";
+        editButton.className = "secondary-button";
         editButton.textContent = "Изменить";
         editButton.addEventListener("click", () => edit(collection));
         const remove = document.createElement("button");
@@ -99,13 +100,14 @@
                 remove.disabled = false;
             }
         });
-        actions.append(editButton, remove);
         const open = document.createElement("a");
+        open.className = "button open-collection";
         open.href = `/collections/${collection.id}`;
         open.textContent = "Открыть словарь";
         const count = document.createElement("p");
         count.textContent = `Слов: ${collection.word_count}`;
-        article.append(badge, heading, text, count, open, actions);
+        actions.append(open, editButton, remove);
+        article.append(badge, heading, text, count, actions);
         return article;
     }
 

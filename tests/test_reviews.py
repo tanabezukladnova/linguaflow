@@ -67,11 +67,15 @@ def test_review_pages_and_api_respect_collection_ownership(context):
     assert 'href="/review"' in dashboard.text
     assert client.get("/review").status_code == 200
     dictionary = client.get(f"/collections/{collection_id}")
+    assert 'id="words-page"' in dictionary.text
+    assert 'name="original"' in dictionary.text
     url = f"/review?collection_id={collection_id}"
     assert f'href="{url}"' in dictionary.text
     page = client.get(url)
     assert page.status_code == 200
+    assert 'id="review-page"' in page.text
     assert f'data-collection-id="{collection_id}"' in page.text
+    assert 'id="flip-button"' in page.text
     assert 'src="/static/js/review.js"' in page.text
 
     client.cookies.clear()

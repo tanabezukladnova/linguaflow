@@ -1,9 +1,11 @@
 (() => {
-    const days = document.getElementById("statistics-days");
+    const days = document.getElementById("period");
     const message = document.getElementById("statistics-message");
     const summary = document.getElementById("statistics-summary");
-    const activity = document.getElementById("statistics-activity");
-    const collections = document.getElementById("statistics-collections");
+    const activity = document.getElementById("activity-chart");
+    const activityTotal = document.getElementById("activity-total");
+    const collections = document.getElementById("collection-statistics");
+    const empty = document.getElementById("empty-statistics");
     let revision = 0;
 
     function element(tag, text = "", className = "") {
@@ -33,6 +35,7 @@
 
     function renderActivity(rows) {
         const max = Math.max(1, ...rows.map(row => row.total));
+        activityTotal.textContent = `Повторений за период: ${rows.reduce((total, row) => total + row.total, 0)}`;
         activity.replaceChildren(...rows.map(row => {
             const column = element("div", "", "activity-column");
             const track = element("div", "", "chart-track");
@@ -54,23 +57,22 @@
     }
 
     function renderCollections(rows) {
-        if (!rows.length) {
-            collections.replaceChildren(element("p", "У тебя пока нет коллекций."));
-            return;
-        }
+        empty.hidden = rows.length > 0;
         collections.replaceChildren(...rows.map(row => {
-            const item = element("article", "", "statistics-card");
+            const item = element("tr");
             const link = element("a", row.name);
             link.href = `/collections/${row.collection_id}`;
-            const title = element("h3");
+            const title = element("td");
             title.append(link);
             const progress = element("progress", "", "collection-progress");
             progress.max = 100;
             progress.value = row.mastered_percent;
             progress.setAttribute("aria-label", `Освоено слов в коллекции «${row.name}»`);
-            item.append(title,
-                element("p", `${row.language_name} · Слов: ${row.total_words} · К повторению: ${row.due_words}`),
-                progress, element("span", `${row.mastered_percent}% освоено`));
+            const progressCell = element("td");
+            progressCell.append(progress, `${row.mastered_percent}%`);
+            item.append(title, element("td", row.language_name), element("td", row.total_words),
+                element("td", row.new_words), element("td", row.learning_words),
+                element("td", row.mastered_words), element("td", row.due_words), progressCell);
             return item;
         }));
     }

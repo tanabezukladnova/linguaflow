@@ -1,11 +1,15 @@
 (() => {
     const byId = id => document.getElementById(id);
-    const collection = "/api/collections/" + document.querySelector("main").dataset.collectionId;
+    const collection = "/api/collections/" + byId("words-page").dataset.collectionId;
     const form = byId("word-form");
     const search = byId("search");
-    const message = byId("message");
+    const message = byId("words-message");
+    const status = byId("words-status");
+    const save = byId("submit-button");
+    const cancel = byId("cancel-button");
     let editing = null;
     let revision = 0;
+    let timer;
 
     async function request(url, method = "GET", data) {
         const headers = {};
@@ -30,19 +34,19 @@
         for (const field of ["original", "translation", "example"]) {
             form.elements[field].value = word?.[field] ?? "";
         }
-        byId("form-title").textContent = word ? "Редактирование слова" : "Новое слово";
-        byId("save").textContent = word ? "Сохранить" : "Добавить";
-        byId("cancel").hidden = !word;
+        byId("form-title").textContent = word ? "Редактирование слова" : "Добавить слово";
+        save.textContent = word ? "Сохранить" : "Добавить слово";
+        cancel.hidden = !word;
         form.elements.original.focus();
     }
 
-    function card(word) {
-        const article = byId("word-card").content.firstElementChild.cloneNode(true);
-        article.querySelector("h2").textContent = word.original;
-        article.querySelector(".translation").textContent = word.translation;
-        article.querySelector(".example").textContent = word.example;
-        article.querySelector(".edit").onclick = () => setEditor(word);
-        const remove = article.querySelector(".danger-button");
+    function renderWord(word) {
+        const row = byId("word-row").content.firstElementChild.cloneNode(true);
+        row.querySelector(".original").textContent = word.original;
+        row.querySelector(".translation").textContent = word.translation;
+        row.querySelector(".example").textContent = word.example ?? "";
+        row.querySelector(".edit").onclick = () => setEditor(word);
+        const remove = row.querySelector(".danger-button");
         remove.onclick = async () => {
             if (!confirm(`Удалить слово «${word.original}» и его прогресс?`)) return;
             remove.disabled = true;
@@ -56,10 +60,11 @@
                 remove.disabled = false;
             }
         };
-        return article;
+        return row;
     }
 
     async function refresh() {
+        clearTimeout(timer);
         const version = ++revision;
         const query = search.value.trim();
         try {
@@ -69,11 +74,11 @@
             ]);
             if (version !== revision) return;
             byId("word-count").textContent = info.word_count;
-            byId("words").replaceChildren(...words.map(card));
-            byId("status-words").textContent = query ? `Найдено: ${words.length}` :
+            byId("word-list").replaceChildren(...words.map(renderWord));
+            status.textContent = query ? `Найдено: ${words.length}` :
                 words.length ? "" : "В словаре пока нет слов.";
         } catch (error) {
-            if (version === revision) byId("status-words").textContent = error.message;
+            if (version === revision) status.textContent = error.message;
         }
     }
 
@@ -85,7 +90,7 @@
             return;
         }
         data.example = data.example.trim() || null;
-        byId("save").disabled = true;
+        save.disabled = true;
         try {
             if (editing === null) await request(collection + "/words", "POST", data);
             else await request("/api/words/" + editing, "PUT", data);
@@ -96,12 +101,12 @@
         } catch (error) {
             message.textContent = error.message;
         } finally {
-            byId("save").disabled = false;
+            save.disabled = false;
         }
     };
-    const importForm = byId("csv-import-form");
-    const importButton = byId("csv-submit");
-    const importResult = byId("csv-result");
+    const importForm = byId("import-form");
+    const importButton = byId("import-button");
+    const importResult = byId("import-message");
 
     importForm.addEventListener("submit", async event => {
         event.preventDefault();
@@ -122,8 +127,11 @@
             importButton.disabled = false;
         }
     });
-    byId("cancel").onclick = () => setEditor(null);
-    let timer;
+    cancel.onclick = () => setEditor(null);
+    byId("search-form").addEventListener("submit", event => {
+        event.preventDefault();
+        refresh();
+    });
     search.oninput = () => {
         revision++;
         clearTimeout(timer);

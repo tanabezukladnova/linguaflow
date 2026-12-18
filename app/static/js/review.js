@@ -1,19 +1,25 @@
 (() => {
-    const page = document.getElementById("review");
-    const card = document.getElementById("review-card");
-    const status = document.getElementById("review-status");
-    const original = document.getElementById("review-original");
-    const answer = document.getElementById("review-answer");
-    const reveal = document.getElementById("review-reveal");
-    const remember = document.getElementById("review-remember");
-    const forget = document.getElementById("review-forget");
-    const reload = document.getElementById("review-reload");
+    const byId = id => document.getElementById(id);
+    const page = byId("review-page");
+    const panel = byId("review-panel");
+    const finish = byId("finish-panel");
+    const status = byId("review-message");
+    const original = byId("original-word");
+    const front = byId("card-front");
+    const back = byId("card-back");
+    const answers = byId("answer-buttons");
+    const reveal = byId("flip-button");
+    const remember = byId("correct-button");
+    const forget = byId("wrong-button");
+    const reload = byId("load-button");
+    const progress = byId("progress-bar");
     const dueUrl = new URL("/api/review", location.origin);
     if (page.dataset.collectionId) {
         dueUrl.searchParams.set("collection_id", page.dataset.collectionId);
     }
 
     let remaining = [];
+    let batchSize = 0;
     let answered = 0;
     let busy = false;
 
@@ -36,39 +42,54 @@
 
     function showCard() {
         const {word, collection_name, language_name} = remaining[0];
-        document.getElementById("review-context").textContent = `${collection_name} · ${language_name}`;
+        const completed = batchSize - remaining.length;
+        byId("review-counter").textContent = `Карточка ${completed + 1} из ${batchSize}`;
+        progress.max = batchSize;
+        progress.value = completed;
+        byId("card-language").textContent = `${collection_name} · ${language_name}`;
         original.textContent = word.original;
-        document.getElementById("review-translation").textContent = word.translation;
-        document.getElementById("review-example").textContent = word.example ?? "";
-        status.textContent = answered ? `Повторено слов: ${answered}` : "";
+        byId("back-original").textContent = word.original;
+        byId("translation-word").textContent = word.translation;
+        byId("example-word").textContent = word.example ?? "";
+        status.textContent = "";
+        front.hidden = false;
+        back.hidden = true;
         reveal.hidden = false;
-        answer.hidden = true;
-        card.hidden = false;
+        answers.hidden = true;
+        panel.hidden = false;
         original.focus();
     }
 
+    function showFinish(title, message) {
+        byId("finish-title").textContent = title;
+        byId("finish-message").textContent = message;
+        finish.hidden = false;
+    }
+
     async function loadCards() {
-        card.hidden = true;
-        reload.hidden = true;
+        panel.hidden = true;
+        finish.hidden = true;
         status.textContent = "Загружаем слова…";
         try {
             remaining = await request(dueUrl);
+            batchSize = remaining.length;
             if (remaining.length) {
                 showCard();
             } else {
-                status.textContent = answered
-                    ? `Повторено слов: ${answered}. Пока больше нет слов к повторению.`
-                    : "Пока нет слов к повторению.";
-                reload.hidden = false;
+                status.textContent = "";
+                showFinish(
+                    answered ? "Повторение завершено" : "Пока нет слов к повторению",
+                    answered ? `Повторено слов: ${answered}` : ""
+                );
             }
         } catch (error) {
-            status.textContent = error.message;
-            reload.hidden = false;
+            status.textContent = "";
+            showFinish("Не удалось загрузить карточки", error.message);
         }
     }
 
     async function submitAnswer(isCorrect) {
-        if (busy || !remaining.length || answer.hidden || card.hidden) return;
+        if (busy || !remaining.length || answers.hidden || panel.hidden) return;
         busy = true;
         remember.disabled = true;
         forget.disabled = true;
@@ -96,8 +117,10 @@
     }
 
     reveal.addEventListener("click", () => {
+        front.hidden = true;
+        back.hidden = false;
         reveal.hidden = true;
-        answer.hidden = false;
+        answers.hidden = false;
         remember.focus();
     });
     remember.addEventListener("click", () => submitAnswer(true));

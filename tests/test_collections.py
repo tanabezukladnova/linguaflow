@@ -157,6 +157,12 @@ def test_collections_html_and_swagger(context):
     assert page.status_code == 200
     assert "Мои коллекции" in page.text
     assert '/static/js/collections.js' in page.text
+    for element_id in (
+        "collection-form", "collection-name", "collection-language", "collection-description",
+        "save-collection", "cancel-edit", "form-title", "language-filter",
+        "collections-status", "collections-message", "collections-list",
+    ):
+        assert f'id="{element_id}"' in page.text
     assert page.headers["cache-control"] == "no-store"
     assert 'href="/collections"' in client.get("/dashboard").text
     paths = client.get("/openapi.json").json()["paths"]

@@ -72,7 +72,8 @@ def dictionary_page(
         return RedirectResponse(url="/login", status_code=303)
     collection = collections.get_owned_collection(db, collection_id, user.id)
     return templates.TemplateResponse(
-        request=request, name="words.html", context={"collection": collection},
+        request=request, name="words.html",
+        context={"title": collection.name, "collection": collection, "user": user},
         headers={"Cache-Control": "no-store"}
     )
 
