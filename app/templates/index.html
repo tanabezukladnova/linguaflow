@@ -1,67 +1,20 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
-    <title>{{ title }}</title>
-
-    <link rel="stylesheet"
-          href="/static/css/style.css">
-</head>
-<body>
-
-    <header>
-        <h2>LinguaFlow</h2>
-    </header>
-
-    <main>
-        <h1>Изучай языки каждый день</h1>
-
-        <p>
-            Создавай собственные словари,
-            изучай новые слова и отслеживай прогресс.
-        </p>
-
-        <div style="margin: 30px 0;">
-            <a href="/register">
-                Создать аккаунт
-            </a>
-
-            <span> | </span>
-
-            <a href="/login">
-                Войти
-            </a>
-
-            <span> | </span>
-
-            <a href="/dashboard">
-                Личный кабинет
-            </a>
-        </div>
-
-        <div class="language-selector">
-            <label for="language">
-                Какой язык ты хочешь изучать?
-            </label>
-
-            <select id="language">
-                <option value="">Выберите язык</option>
-            </select>
-
-            <p id="languages-status"></p>
-        </div>
-
-        <button id="check-button">
-            Проверить сервер
-        </button>
-
-        <p id="status"></p>
-    </main>
-
-    <script src="/static/js/main.js"></script>
-
-</body>
-</html>
+{% extends "base.html" %}
+{% block public_content %}
+<section class="landing-hero">
+  <div class="landing-copy">
+    <h1>Новый язык.<br>В своём темпе<span>.</span></h1>
+    <p>Создавай свои словари, учи слова с карточками и повторяй их именно тогда, когда это нужно.</p>
+    <div class="landing-actions"><a class="button" href="/register">Начать учиться →</a><a class="button button-outline" href="/login">У меня есть аккаунт</a></div>
+  </div>
+  <div class="landing-visual" aria-label="Пример карточек для изучения слов">
+    <div class="sample-card sample-card-back"><span>Deutsch</span><strong>die Zukunft</strong><small>будущее</small></div>
+    <div class="sample-card sample-card-front"><span>Deutsch · A1</span><strong>lernen</strong><small>учиться</small><p>Ich lerne Deutsch.</p></div>
+    <div class="sample-note">Помню ✓</div>
+  </div>
+</section>
+<section class="feature-grid" aria-label="Возможности LinguaFlow">
+  <article class="feature tile-butter"><h2>Твой словарь</h2><p>Собирай слова, примеры и ассоциации в тематические коллекции.</p></article>
+  <article class="feature tile-pink"><h2>Карточки</h2><p>Проверяй себя и повторяй слова по индивидуальному расписанию.</p></article>
+  <article class="feature tile-sage"><h2>Твой прогресс</h2><p>Следи за результатами и активностью обучения.</p></article>
+</section>
+{% endblock %}

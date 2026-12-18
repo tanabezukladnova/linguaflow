@@ -1,43 +1,19 @@
-<!doctype html>
-<html lang="ru">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Повторение — LinguaFlow</title>
-    <link rel="stylesheet" href="/static/css/style.css">
-    <script defer src="/static/js/auth.js"></script>
-    <script defer src="/static/js/review.js"></script>
-</head>
-<body>
-    <header class="dashboard-header">
-        <a class="logo" href="/dashboard">LinguaFlow</a>
-        <button id="logout-button" type="button">Выйти</button>
-    </header>
-    <main id="review" class="dashboard collections-page review-page"
-          data-collection-id="{{ collection.id if collection else '' }}">
-        {% if collection %}
-            <a href="/collections/{{ collection.id }}">← К словарю</a>
-        {% else %}
-            <a href="/dashboard">← Личный кабинет</a>
-        {% endif %}
-        <h1>Повторение</h1>
-        {% if collection %}<p>{{ collection.name }}</p>{% endif %}
-        <p id="auth-message" class="auth-message" role="alert"></p>
-        <p id="review-status" role="status">Загружаем слова…</p>
-        <section id="review-card" class="collection-panel" aria-labelledby="review-original" hidden>
-            <p id="review-context"></p>
-            <h2 id="review-original" tabindex="-1"></h2>
-            <div id="review-answer" hidden>
-                <p id="review-translation"></p>
-                <p id="review-example"></p>
-                <div class="collection-actions">
-                    <button id="review-remember" type="button">Помню</button>
-                    <button id="review-forget" class="secondary-button" type="button">Не помню</button>
-                </div>
-            </div>
-            <button id="review-reveal" type="button">Показать перевод</button>
-        </section>
-        <button id="review-reload" type="button" class="secondary-button" hidden>Обновить список</button>
-    </main>
-</body>
-</html>
+{% extends "base.html" %}
+{% block content %}
+<div id="review-page" class="review-page" data-collection-id="{{ collection.id if collection else '' }}">
+  <header class="page-heading"><div><h1>Повторение</h1><p>{{ collection.name if collection else 'Все твои коллекции' }}</p></div><a href="/collections" class="button button-outline">Мои словари</a></header>
+  <section id="review-panel" class="review-session" hidden>
+    <div class="review-progress"><span id="review-counter"></span><progress id="progress-bar" value="0" max="1" aria-label="Прогресс повторения"></progress></div>
+    <p id="card-language"></p>
+    <article class="flashcard" aria-live="polite">
+      <div id="card-front"><p class="muted">Вспомни перевод</p><h2 id="original-word" tabindex="-1"></h2></div>
+      <div id="card-back" hidden><p id="back-original"></p><h2 id="translation-word"></h2><p id="example-word"></p></div>
+    </article>
+    <button id="flip-button" class="wide-button">Показать перевод</button>
+    <div id="answer-buttons" class="review-actions" hidden><button id="wrong-button" class="wrong-button">Не помню</button><button id="correct-button" class="correct-button">Помню</button></div>
+  </section>
+  <section id="finish-panel" class="finish-panel" hidden><h2 id="finish-title"></h2><p id="finish-message"></p><button id="load-button">Проверить следующие слова</button><a href="/dashboard">Вернуться в личный кабинет</a></section>
+  <p id="review-message" role="status" aria-live="polite"></p>
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/js/review.js" defer></script>{% endblock %}

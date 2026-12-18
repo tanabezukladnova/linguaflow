@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title | default("LinguaFlow") }} · LinguaFlow</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+{% set signed_in = user is defined and user %}
+<body class="{{ 'app-body' if signed_in else 'public-body' }}">
+{% if signed_in %}
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a href="/dashboard" class="brand">lingua<span>flow.</span></a>
+      <nav class="side-nav" aria-label="Основная навигация">
+        <a href="/dashboard" {% if request.url.path == '/dashboard' %}aria-current="page"{% endif %}>Обзор</a>
+        <a href="/collections" {% if request.url.path.startswith('/collections') %}aria-current="page"{% endif %}>Мои словари</a>
+        <a href="/review" {% if request.url.path == '/review' %}aria-current="page"{% endif %}>Повторение</a>
+        <a href="/statistics" {% if request.url.path == '/statistics' %}aria-current="page"{% endif %}>Статистика</a>
+        {% if user.role == "admin" %}
+        <a href="/admin" {% if request.url.path == '/admin' %}aria-current="page"{% endif %}>Администрирование</a>
+        {% endif %}
+      </nav>
+      <div class="sidebar-account">
+        <div class="profile"><span class="avatar">{{ user.username[:1] | upper }}</span><div><strong>{{ user.username }}</strong><small>{{ 'Администратор' if user.role == 'admin' else 'Личный кабинет' }}</small></div></div>
+        <button id="logout-button" class="logout-button" type="button">Выйти</button>
+        <p id="auth-message" class="sidebar-message" role="alert"></p>
+      </div>
+    </aside>
+    <main class="workspace {% block page_class %}{% endblock %}">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+{% else %}
+  <header class="public-header">
+    <a class="brand" href="/">lingua<span>flow.</span></a>
+    <nav aria-label="Аккаунт"><a class="button button-outline" href="/login">Войти</a><a class="button" href="/register">Регистрация</a></nav>
+  </header>
+  <main class="public-main">{% block public_content %}{% endblock %}</main>
+{% endif %}
+  <script src="/static/js/auth.js" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

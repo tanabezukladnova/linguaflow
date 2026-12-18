@@ -1,101 +1,35 @@
-<!DOCTYPE html>
-<html lang="ru">
-
-<head>
-    <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
-    <title>{{ title }} — LinguaFlow</title>
-
-    <link rel="stylesheet"
-          href="/static/css/style.css">
-</head>
-
-<body>
-
-    <header class="dashboard-header">
-
-        <a href="/" class="logo">
-            LinguaFlow
-        </a>
-
-        <button id="logout-button">
-            Выйти
-        </button>
-
-    </header>
-
-    <main class="dashboard">
-
-        <span class="eyebrow">ТВОЁ ПРОСТРАНСТВО</span>
-
-        <h1>Привет, {{ user.username }}!</h1>
-
-        <p>
-            Продолжай изучать языки в своём темпе.
-        </p>
-
-        <div class="dashboard-grid">
-
-            <div class="dashboard-card">
-                <h2>Мои коллекции</h2>
-                <p>Твои персональные словари</p>
-
-                <a href="/collections">
-                    Открыть коллекции →
-                </a>
-            </div>
-
-            <div class="dashboard-card">
-                <h2>Повторение</h2>
-                <p>Закрепляй изученные слова</p>
-
-                <a href="/review">
-                    Начать тренировку →
-                </a>
-            </div>
-
-            <div class="dashboard-card">
-                <h2>Статистика</h2>
-                <p>Отслеживай свой прогресс</p>
-
-                <a href="/statistics">
-                    Посмотреть статистику →
-                </a>
-            </div>
-
-        </div>
-
-        {% if user.role == "admin" %}
-
-            <div class="dashboard-card">
-
-                <h2>Панель администратора</h2>
-
-                <p>
-                    Управление пользователями, языками
-                    и статистикой приложения
-                </p>
-
-                <a href="/admin">
-                    Открыть панель →
-                </a>
-
-            </div>
-
-        {% endif %}
-
-        <p id="auth-message"
-           class="auth-message"
-           role="alert"></p>
-
-    </main>
-
-    <script src="/static/js/auth.js"></script>
-
-</body>
-
-</html>
-
+{% extends "base.html" %}
+{% block content %}
+<header class="page-heading">
+  <div><h1>Привет, {{ user.username }}!</h1><p>Твоё пространство для изучения языков.</p></div>
+  <a class="button button-outline" href="/collections">Мои словари ↗</a>
+</header>
+<section class="dashboard-top">
+  <article class="study-hero">
+    <div class="study-copy"><h2>Пора повторять.</h2><p><strong id="dash-due">—</strong> <span>слов готовы к повторению.</span></p><a class="button" href="/review">Начать тренировку →</a></div>
+    <div class="mini-flashcards"><div class="mini-card mini-card-back"></div><div class="mini-card mini-card-front"><span>Повтори слово</span><strong>lernen</strong><small>учиться</small></div></div>
+  </article>
+  <a class="quick-link tile-butter" href="/collections"><span>Все словари</span><strong id="dash-collections">—</strong><span>Создать или открыть коллекцию ↗</span></a>
+</section>
+<section class="dashboard-metrics" aria-label="Общий прогресс">
+  <a class="metric-card tile-pink" href="/statistics"><span>Всего слов</span><strong id="dash-words">—</strong><span>В твоих коллекциях</span></a>
+  <a class="metric-card tile-sage" href="/statistics"><span>Закреплено</span><strong id="dash-mastered">—</strong><span>Интервал от 16 дней</span></a>
+  <a class="metric-card tile-lavender" href="/statistics"><span>Успешность</span><strong id="dash-accuracy">—</strong><span>Правильные ответы</span></a>
+</section>
+<div class="dashboard-bottom">
+  <section class="panel dashboard-panel">
+    <div class="section-heading"><h2>Мои коллекции</h2><a href="/collections">Все ↗</a></div>
+    <div id="dash-collection-list" class="dashboard-list"></div>
+  </section>
+  <section class="panel dashboard-panel">
+    <div class="section-heading"><h2>Активность</h2><a href="/statistics">Подробнее ↗</a></div>
+    <p id="dash-activity-total" class="muted">Последние 7 дней</p>
+    <div id="dash-activity-chart" class="dashboard-chart" aria-label="Ответы за последние семь дней"></div>
+  </section>
+</div>
+{% if user.role == "admin" %}
+  <a href="/admin" class="button button-outline admin-shortcut">Панель администратора ↗</a>
+{% endif %}
+<p id="dashboard-message" class="form-message" role="alert"></p>
+{% endblock %}
+{% block scripts %}<script src="/static/js/dashboard.js" defer></script>{% endblock %}

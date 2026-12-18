@@ -1,171 +1,19 @@
-<!DOCTYPE html>
-<html lang="ru">
-
-<head>
-
-    <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
-    <title>{{ title }} — LinguaFlow</title>
-
-    <link rel="stylesheet"
-          href="/static/css/style.css">
-
-</head>
-
-<body>
-
-    <header class="dashboard-header">
-
-        <a href="/dashboard" class="logo">
-            LinguaFlow
-        </a>
-
-        <a href="/dashboard">
-            Личный кабинет
-        </a>
-
-    </header>
-
-    <main class="statistics-page">
-
-        <h1>Панель администратора</h1>
-
-        <div id="admin-statistics"
-             class="statistics-grid">
-        </div>
-
-        <section class="statistics-panel">
-
-            <h2>Пользователи</h2>
-
-            <form id="user-search-form"
-                  class="search-form">
-
-                <input id="user-search"
-                       type="search"
-                       maxlength="255"
-                       placeholder="Поиск по имени или email"
-                       aria-label="Поиск пользователей">
-
-                <button type="submit">
-                    Найти
-                </button>
-
-            </form>
-
-            <div class="word-table-wrapper">
-
-                <table class="word-table">
-
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Имя</th>
-                            <th>Email</th>
-                            <th>Роль</th>
-                            <th>Дата регистрации</th>
-                            <th>Действия</th>
-                        </tr>
-                    </thead>
-
-                    <tbody id="user-list"></tbody>
-
-                </table>
-
-            </div>
-
-            <div class="pagination">
-
-                <button id="previous-page"
-                        class="secondary-button">
-                    Назад
-                </button>
-
-                <span id="page-info"></span>
-
-                <button id="next-page"
-                        class="secondary-button">
-                    Далее
-                </button>
-
-            </div>
-
-        </section>
-
-        <section class="statistics-panel">
-
-            <h2>Управление языками</h2>
-
-            <form id="language-form"
-                  class="admin-language-form">
-
-                <label for="language-name">
-                    Название языка
-                </label>
-
-                <input id="language-name"
-                       type="text"
-                       maxlength="100"
-                       placeholder="Португальский"
-                       required>
-
-                <label for="language-code">
-                    Код языка
-                </label>
-
-                <input id="language-code"
-                       type="text"
-                       maxlength="10"
-                       placeholder="pt"
-                       required>
-
-                <button id="language-submit"
-                        type="submit">
-                    Добавить язык
-                </button>
-
-                <button id="language-cancel"
-                        type="button"
-                        class="secondary-button"
-                        hidden>
-                    Отмена
-                </button>
-
-            </form>
-
-            <div class="word-table-wrapper">
-
-                <table class="word-table">
-
-                    <thead>
-
-                        <tr>
-                            <th>ID</th>
-                            <th>Название</th>
-                            <th>Код</th>
-                            <th>Действия</th>
-                        </tr>
-
-                    </thead>
-
-                    <tbody id="language-list"></tbody>
-
-                </table>
-
-            </div>
-
-        </section>
-
-        <p id="admin-message"
-           role="alert"></p>
-
-    </main>
-
-    <script src="/static/js/admin.js"></script>
-
-</body>
-
-</html>
+{% extends "base.html" %}
+{% block content %}
+<header class="page-heading"><div><h1>Администрирование</h1><p>Пользователи, языки и статистика приложения.</p></div></header>
+<div id="admin-statistics" class="statistics-grid"></div>
+<section class="statistics-panel">
+  <h2>Пользователи</h2>
+  <form id="user-search-form" class="search-form"><input id="user-search" type="search" maxlength="255" placeholder="Поиск по имени или email" aria-label="Поиск пользователей"><button type="submit">Найти</button></form>
+  <div class="word-table-wrapper"><table class="word-table"><thead><tr><th>ID</th><th>Имя</th><th>Email</th><th>Роль</th><th>Регистрация</th><th>Действия</th></tr></thead><tbody id="user-list"></tbody></table></div>
+  <div class="pagination"><button id="previous-page" class="secondary-button">Назад</button><span id="page-info"></span><button id="next-page" class="secondary-button">Далее</button></div>
+</section>
+<section class="statistics-panel">
+  <div class="admin-language-layout">
+    <div><h2>Управление языками</h2><form id="language-form" class="admin-language-form"><label for="language-name">Название</label><input id="language-name" maxlength="100" placeholder="Португальский" required><label for="language-code">Код</label><input id="language-code" maxlength="10" placeholder="pt" required><button id="language-submit" type="submit">Добавить язык</button><button id="language-cancel" class="secondary-button" type="button" hidden>Отмена</button></form></div>
+    <div class="word-table-wrapper"><table class="word-table"><thead><tr><th>ID</th><th>Название</th><th>Код</th><th>Действия</th></tr></thead><tbody id="language-list"></tbody></table></div>
+  </div>
+</section>
+<p id="admin-message" role="alert"></p>
+{% endblock %}
+{% block scripts %}<script src="/static/js/admin.js" defer></script>{% endblock %}

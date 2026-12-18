@@ -1,73 +1,42 @@
-<!doctype html>
-<html lang="ru">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ collection.name }} — LinguaFlow</title>
-    <link rel="stylesheet" href="/static/css/style.css">
-    <script defer src="/static/js/auth.js"></script>
-    <script defer src="/static/js/words.js"></script>
-</head>
-<body>
-    <header class="dashboard-header">
-        <a class="logo" href="/dashboard">LinguaFlow</a>
-        <button id="logout-button">Выйти</button>
-    </header>
-    <main class="dashboard collections-page" data-collection-id="{{ collection.id }}">
-        <a href="/collections">← Мои коллекции</a>
-        <h1>{{ collection.name }}</h1>
-        <p>{{ collection.language.name }} · Слов: <span id="word-count">{{ collection.word_count }}</span></p>
-        <a href="/review?collection_id={{ collection.id }}" class="open-collection">
-            Повторить слова этой коллекции →
-        </a>
-        {% if collection.description %}<p>{{ collection.description }}</p>{% endif %}
-        <p id="auth-message" role="alert"></p>
-        <section class="collection-panel">
-            <h2 id="form-title">Новое слово</h2>
-            <form id="word-form" class="collection-form">
-                <label for="original">Иностранное слово</label>
-                <input id="original" name="original" required maxlength="255">
-                <label for="translation">Перевод</label>
-                <input id="translation" name="translation" required maxlength="255">
-                <label for="example">Пример употребления</label>
-                <textarea id="example" name="example" maxlength="2000" rows="2"></textarea>
-                <div class="collection-actions">
-                    <button id="save">Добавить</button>
-                    <button id="cancel" type="button" class="secondary-button" hidden>Отменить</button>
-                </div>
-            </form>
-        </section>
-        <section class="collection-panel csv-import" aria-labelledby="csv-title">
-            <h2 id="csv-title">Импорт из CSV</h2>
-            <form id="csv-import-form" class="collection-form"
-                  action="/api/collections/{{ collection.id }}/import" method="post" enctype="multipart/form-data">
-                <label for="csv-file">Файл со словами</label>
-                <input id="csv-file" name="file" type="file" accept=".csv,text/csv"
-                       aria-describedby="csv-hint" required>
-                <p id="csv-hint">UTF-8, до 1 МБ и 1000 слов. Обязательные столбцы — original и translation. Столбец example можно пропустить.</p>
-                <div class="collection-actions">
-                    <button id="csv-submit" type="submit">Импортировать</button>
-                    <a href="/static/examples/words.csv" download>Скачать пример CSV</a>
-                </div>
-            </form>
-            <p id="csv-result" role="status"></p>
-        </section>
-        <p id="message" role="status"></p>
-        <div class="collection-form">
-            <label for="search">Поиск по слову или переводу</label>
-            <input id="search" type="search" maxlength="255">
-        </div>
-        <p id="status-words" role="status"></p>
-        <div id="words" class="dashboard-grid"></div>
-        <template id="word-card">
-            <article class="dashboard-card collection-card">
-                <h2></h2><p class="translation"></p><p class="example"></p>
-                <div class="collection-actions">
-                    <button type="button" class="edit">Изменить</button>
-                    <button type="button" class="danger-button">Удалить</button>
-                </div>
-            </article>
-        </template>
-    </main>
-</body>
-</html>
+{% extends "base.html" %}
+{% block content %}
+<div id="words-page" data-collection-id="{{ collection.id }}">
+  <header class="page-heading"><div><a class="back-link" href="/collections">← Все словари</a><span class="collection-language">{{ collection.language.name }}</span><h1>{{ collection.name }}</h1><p>{{ collection.description or "" }}</p><p>Слов: <span id="word-count">{{ collection.word_count }}</span></p></div><a href="/review?collection_id={{ collection.id }}" class="button">Повторить слова →</a></header>
+  <div class="word-editors">
+    <section class="collection-panel">
+      <h2 id="form-title">Добавить слово</h2>
+      <form id="word-form" method="post">
+        <label for="original">Иностранное слово</label><input id="original" name="original" type="text" maxlength="255" placeholder="lernen" required>
+        <label for="translation">Перевод</label><input id="translation" name="translation" type="text" maxlength="255" placeholder="учиться" required>
+        <label for="example">Пример или ассоциация</label><textarea id="example" name="example" maxlength="2000" rows="3" placeholder="Ich lerne Deutsch."></textarea>
+        <button id="submit-button" type="submit">Добавить слово</button>
+        <button id="cancel-button" type="button" class="secondary-button" hidden>Отмена</button>
+      </form>
+    </section>
+    <section class="collection-panel import-panel">
+      <h2>Импорт CSV</h2>
+      <p>До 1000 слов, не более 1 МБ.</p>
+      <a href="/static/examples/words.csv" class="csv-download" download>Скачать шаблон CSV ↓</a>
+      <form id="import-form" action="/api/collections/{{ collection.id }}/import" method="post" enctype="multipart/form-data">
+        <label for="csv-file">Выбери файл</label><input id="csv-file" name="file" type="file" accept=".csv,text/csv" required>
+        <button id="import-button" type="submit">Импортировать слова</button>
+      </form>
+      <div id="import-message" role="status" aria-live="polite"></div>
+    </section>
+  </div>
+  <section class="panel">
+    <div class="section-heading"><h2>Слова коллекции</h2></div>
+    <p id="words-message" role="alert"></p>
+    <form id="search-form" class="search-form"><input id="search" type="search" maxlength="255" aria-label="Поиск по словам и переводам" placeholder="Найти слово или перевод"><button type="submit">Найти</button></form>
+    <div class="word-table-wrapper"><table class="word-table"><thead><tr><th>Слово</th><th>Перевод</th><th>Пример / ассоциация</th><th>Действия</th></tr></thead><tbody id="word-list"></tbody></table></div>
+    <p id="words-status" role="status"></p>
+    <template id="word-row">
+      <tr>
+        <td class="original"></td><td class="translation"></td><td class="example"></td>
+        <td><button type="button" class="edit secondary-button">Изменить</button><button type="button" class="danger-button">Удалить</button></td>
+      </tr>
+    </template>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/js/words.js" defer></script>{% endblock %}

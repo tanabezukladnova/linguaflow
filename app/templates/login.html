@@ -1,74 +1,17 @@
-<!DOCTYPE html>
-<html lang="ru">
-
-<head>
-    <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
-    <title>{{ title }} — LinguaFlow</title>
-
-    <link rel="stylesheet"
-          href="/static/css/style.css">
-</head>
-
-<body>
-
-    <header>
-        <a href="/" class="logo">LinguaFlow</a>
-    </header>
-
-    <main class="auth-card">
-
-        <span class="eyebrow">ПРОДОЛЖИ ОБУЧЕНИЕ</span>
-
-        <h1>С возвращением!</h1>
-
-        <p>Каждый день — новые возможности.</p>
-
-        <form id="auth-form"
-              method="post"
-              data-endpoint="/api/login"
-              data-redirect="/dashboard">
-
-            <label for="email">Email</label>
-
-            <input id="email"
-                   name="email"
-                   type="email"
-                   placeholder="name@example.com"
-                   autocomplete="email"
-                   required>
-
-            <label for="password">Пароль</label>
-
-            <input id="password"
-                   name="password"
-                   type="password"
-                   autocomplete="current-password"
-                   maxlength="128"
-                   required>
-
-            <button type="submit">
-                Войти
-            </button>
-
-        </form>
-
-        <p id="auth-message"
-           class="auth-message"
-           role="alert"></p>
-
-        <p>
-            Нет аккаунта?
-            <a href="/register">Зарегистрироваться</a>
-        </p>
-
-    </main>
-
-    <script src="/static/js/auth.js"></script>
-
-</body>
-
-</html>
+{% extends "base.html" %}
+{% block public_content %}
+<section class="auth-layout">
+  <div class="auth-card">
+    <h1>С возвращением!</h1>
+    <p>Войди, чтобы продолжить обучение.</p>
+    <form id="auth-form" method="post" data-endpoint="/api/login" data-redirect="/dashboard">
+      <label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required placeholder="name@example.com">
+      <label for="password">Пароль</label><input id="password" name="password" type="password" autocomplete="current-password" maxlength="128" required>
+      <button type="submit">Войти →</button>
+    </form>
+    <p id="auth-message" class="form-message" role="alert"></p>
+    <p>Нет аккаунта? <a href="/register">Зарегистрироваться</a></p>
+  </div>
+  <div class="auth-visual"><div class="auth-visual-card"><span>ein Wort</span><strong>Каждое слово —<br>маленький шаг.</strong><p>Вернись к своим карточкам.</p></div></div>
+</section>
+{% endblock %}

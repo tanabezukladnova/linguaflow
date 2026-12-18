@@ -1,45 +1,18 @@
-<!doctype html>
-<html lang="ru">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ title }} — LinguaFlow</title>
-    <link rel="stylesheet" href="/static/css/style.css">
-    <script defer src="/static/js/auth.js"></script>
-    <script defer src="/static/js/statistics.js"></script>
-</head>
-<body>
-    <header class="dashboard-header">
-        <a class="logo" href="/dashboard">LinguaFlow</a>
-        <button id="logout-button" type="button">Выйти</button>
-    </header>
-    <main class="statistics-page">
-        <a href="/dashboard">← Личный кабинет</a>
-        <h1>Статистика обучения</h1>
-        <p id="auth-message" class="auth-message" role="alert"></p>
-        <p id="statistics-message" role="status">Загружаем статистику…</p>
-        <div id="statistics-summary" class="statistics-grid"></div>
-        <section class="statistics-panel" aria-labelledby="activity-title">
-            <div class="statistics-toolbar">
-                <h2 id="activity-title">Активность</h2>
-                <label for="statistics-days">Период</label>
-                <select id="statistics-days">
-                    <option value="7">7 дней</option>
-                    <option value="14">14 дней</option>
-                    <option value="30">30 дней</option>
-                </select>
-            </div>
-            <div class="chart-legend">
-                <span><i class="legend-correct"></i>Помню</span>
-                <span><i class="legend-incorrect"></i>Не помню</span>
-            </div>
-            <div id="statistics-activity" class="activity-chart"></div>
-            <p class="statistics-caption">Даты указаны по UTC.</p>
-        </section>
-        <section class="statistics-panel" aria-labelledby="collections-title">
-            <h2 id="collections-title">Прогресс по коллекциям</h2>
-            <div id="statistics-collections"></div>
-        </section>
-    </main>
-</body>
-</html>
+{% extends "base.html" %}
+{% block content %}
+<header class="page-heading"><div><h1>Твой прогресс</h1><p>Статистика слов и история ответов.</p></div><a href="/review" class="button">Начать тренировку →</a></header>
+<div id="statistics-summary" class="statistics-grid"></div>
+<section class="statistics-panel">
+  <div class="statistics-toolbar"><h2>Активность обучения</h2><select id="period" aria-label="Период активности"><option value="7">Последние 7 дней</option><option value="30">Последние 30 дней</option></select></div>
+  <p id="activity-total"></p>
+  <div class="chart-legend"><span><i class="legend-correct"></i>Помню</span><span><i class="legend-incorrect"></i>Не помню</span></div>
+  <div id="activity-chart" class="activity-chart"></div><p class="statistics-caption">Календарные дни UTC</p>
+</section>
+<section class="statistics-panel">
+  <h2>Прогресс по коллекциям</h2>
+  <div class="word-table-wrapper"><table class="word-table"><thead><tr><th>Коллекция</th><th>Язык</th><th>Слов</th><th>Новые</th><th>Изучаются</th><th>Закреплены</th><th>К повторению</th><th>Прогресс</th></tr></thead><tbody id="collection-statistics"></tbody></table></div>
+  <p id="empty-statistics" hidden>У тебя пока нет коллекций.</p>
+</section>
+<p id="statistics-message" role="alert"></p>
+{% endblock %}
+{% block scripts %}<script src="/static/js/statistics.js" defer></script>{% endblock %}

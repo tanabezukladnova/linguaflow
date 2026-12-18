@@ -1,88 +1,18 @@
-<!DOCTYPE html>
-<html lang="ru">
-
-<head>
-    <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
-    <title>{{ title }} — LinguaFlow</title>
-
-    <link rel="stylesheet"
-          href="/static/css/style.css">
-</head>
-
-<body>
-
-    <header>
-        <a href="/" class="logo">LinguaFlow</a>
-    </header>
-
-    <main class="auth-card">
-
-        <span class="eyebrow">НАЧНИ СВОЙ ПУТЬ</span>
-
-        <h1>Создать аккаунт</h1>
-
-        <p>Один шаг к новому языку.</p>
-
-        <form id="auth-form"
-              method="post"
-              data-endpoint="/api/register"
-              data-redirect="/login">
-
-            <label for="username">Имя пользователя</label>
-
-            <input id="username"
-                   name="username"
-                   type="text"
-                   placeholder="username"
-                   autocomplete="username"
-                   minlength="3"
-                   maxlength="50"
-                   pattern="[a-zA-Z0-9_]+"
-                   required>
-
-            <label for="email">Email</label>
-
-            <input id="email"
-                   name="email"
-                   type="email"
-                   placeholder="name@example.com"
-                   autocomplete="email"
-                   required>
-
-            <label for="password">Пароль</label>
-
-            <input id="password"
-                   name="password"
-                   type="password"
-                   placeholder="Минимум 12 символов"
-                   autocomplete="new-password"
-                   minlength="12"
-                   maxlength="128"
-                   required>
-
-            <button type="submit">
-                Создать аккаунт
-            </button>
-
-        </form>
-
-        <p id="auth-message"
-           class="auth-message"
-           role="alert"></p>
-
-        <p>
-            Уже есть аккаунт?
-            <a href="/login">Войти</a>
-        </p>
-
-    </main>
-
-    <script src="/static/js/auth.js"></script>
-
-</body>
-
-</html>
+{% extends "base.html" %}
+{% block public_content %}
+<section class="auth-layout">
+  <div class="auth-card">
+    <h1>Создать аккаунт</h1>
+    <p>Начни свой собственный словарь.</p>
+    <form id="auth-form" method="post" data-endpoint="/api/register" data-redirect="/login">
+      <label for="username">Имя пользователя</label><input id="username" name="username" type="text" autocomplete="username" minlength="3" maxlength="50" pattern="[a-zA-Z0-9_]+" placeholder="tanya" required>
+      <label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" placeholder="name@example.com" required>
+      <label for="password">Пароль</label><input id="password" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" placeholder="Минимум 12 символов" required>
+      <button type="submit">Создать аккаунт →</button>
+    </form>
+    <p id="auth-message" class="form-message" role="alert"></p>
+    <p>Уже есть аккаунт? <a href="/login">Войти</a></p>
+  </div>
+  <div class="auth-visual auth-visual-register"><div class="auth-visual-card"><span>die Zukunft</span><strong>Мир становится<br>чуточку ближе.</strong><p>Собирай слова, которые важны тебе.</p></div></div>
+</section>
+{% endblock %}

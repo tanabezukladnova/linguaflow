@@ -1,47 +1,23 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ title }} — LinguaFlow</title>
-    <link rel="stylesheet" href="/static/css/style.css">
-    <script src="/static/js/auth.js" defer></script>
-    <script src="/static/js/collections.js" defer></script>
-</head>
-<body>
-    <header class="dashboard-header">
-        <a href="/dashboard" class="logo">LinguaFlow</a>
-        <button id="logout-button" type="button">Выйти</button>
-    </header>
-    <main class="dashboard collections-page">
-        <a href="/dashboard">← Личный кабинет</a>
-        <h1>Мои коллекции</h1>
-        <p>Создавай свои словари и выбирай язык для каждой коллекции.</p>
-        <p id="auth-message" class="auth-message" role="alert"></p>
-        <p id="collections-message" class="auth-message" role="status" aria-live="polite"></p>
-        <section class="collection-panel" aria-labelledby="form-title">
-            <h2 id="form-title">Новая коллекция</h2>
-            <form id="collection-form" class="collection-form">
-                <label for="collection-name">Название</label>
-                <input id="collection-name" name="name" maxlength="100" required>
-                <label for="collection-language">Язык</label>
-                <select id="collection-language" name="language_id" required>
-                    <option value="">Выбери язык</option>
-                </select>
-                <label for="collection-description">Описание</label>
-                <textarea id="collection-description" name="description" maxlength="2000" rows="3"></textarea>
-                <div class="collection-actions">
-                    <button id="save-collection" type="submit" disabled>Создать</button>
-                    <button id="cancel-edit" class="secondary-button" type="button" hidden>Отменить</button>
-                </div>
-            </form>
-        </section>
-        <div class="collection-filter">
-            <label for="language-filter">Показать коллекции:</label>
-            <select id="language-filter"><option value="">Все языки</option></select>
-        </div>
-        <p id="collections-status" role="status" aria-live="polite">Загрузка коллекций…</p>
-        <div id="collections-list" class="dashboard-grid"></div>
-    </main>
-</body>
-</html>
+{% extends "base.html" %}
+{% block content %}
+<header class="page-heading"><div><h1>Мои словари</h1><p>Твои коллекции слов и примеров.</p></div><a href="/review" class="button">Повторить слова →</a></header>
+<div class="editor-layout">
+  <section class="collection-panel editor-panel">
+    <h2 id="form-title">Новая коллекция</h2>
+    <form id="collection-form" method="post">
+      <label for="collection-name">Название</label><input id="collection-name" maxlength="100" placeholder="Немецкий A1" required>
+      <label for="collection-language">Язык</label><select id="collection-language" required><option value="">Выберите язык</option></select>
+      <label for="collection-description">Описание</label><textarea id="collection-description" rows="3" maxlength="2000" placeholder="Описание коллекции"></textarea>
+      <button id="save-collection" type="submit" disabled>Создать коллекцию</button>
+      <button id="cancel-edit" type="button" class="secondary-button" hidden>Отмена</button>
+    </form>
+  </section>
+  <section class="collection-library">
+    <div class="collections-toolbar"><h2>Твои коллекции</h2><select id="language-filter" aria-label="Фильтр по языку"><option value="">Все языки</option></select></div>
+    <p id="collections-message" role="alert"></p>
+    <p id="collections-status" role="status">Загрузка коллекций…</p>
+    <div id="collections-list" class="collection-grid"></div>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/js/collections.js" defer></script>{% endblock %}
