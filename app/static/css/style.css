@@ -605,3 +605,57 @@ button:hover {
         padding: 16px;
     }
 }
+
+
+.pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 24px;
+}
+
+.pagination span {
+    font-size: 14px;
+    color: #64748b;
+}
+
+.pagination button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.admin-language-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 500px;
+    margin: 24px 0;
+}
+
+.admin-language-form label {
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.admin-language-form input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #dfe3eb;
+    border-radius: 8px;
+    font: inherit;
+}
+
+.admin-language-form [hidden] {
+    display: none !important;
+}
+
+#admin-message {
+    color: #dc2626;
+    margin-top: 20px;
+}
+
+#user-list td {
+    overflow-wrap: anywhere;
+}

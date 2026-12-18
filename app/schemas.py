@@ -8,11 +8,15 @@
 #     name: str
 #     code: str
 
-from datetime import date, datetime
+from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints
 
 from typing import Annotated
+
+from pydantic import StrictBool
+
+from datetime import date
 
 
 class LanguageResponse(BaseModel):
@@ -126,41 +130,50 @@ class WordImportResponse(BaseModel):
 
 class ReviewCardResponse(BaseModel):
     word: WordResponse
+
     collection_name: str
     language_name: str
     next_review: datetime
 
 
 class ReviewAnswer(BaseModel):
-    is_correct: bool = Field(strict=True)
-
-    model_config = ConfigDict(extra="forbid")
+    is_correct: StrictBool
+    model_config = ConfigDict(
+        extra="forbid"
+    )
 
 
 class ReviewResult(BaseModel):
     word_id: int
     is_correct: bool
     repetition_count: int
+
     interval_days: int
     next_review: datetime
     last_review: datetime
 
 
+
 class StatisticsSummary(BaseModel):
     collection_count: int
+
     total_words: int
     new_words: int
     learning_words: int
+
     mastered_words: int
     due_words: int
+
     total_reviews: int
     correct_reviews: int
+
     incorrect_reviews: int
     accuracy_percent: float | None
 
 
 class CollectionStatistics(BaseModel):
     collection_id: int
+
     name: str
     language_name: str
     total_words: int
@@ -183,3 +196,60 @@ class StatisticsResponse(BaseModel):
     collections: list[CollectionStatistics]
     activity: list[DailyStatistics]
     days: int
+    timezone: str = "UTC"
+
+
+class LanguageCreate(BaseModel):
+
+    name: Annotated[
+        str,
+        StringConstraints(
+            strip_whitespace=True,
+            min_length=1,
+            max_length=100
+        )
+    ]
+
+    code: Annotated[
+        str,
+        StringConstraints(
+            strip_whitespace=True,
+            min_length=2,
+            max_length=10,
+            pattern=r"^[a-z]{2,3}(-[a-z0-9]{2,6})?$"
+        )
+    ]
+
+    model_config = ConfigDict(
+        extra="forbid"
+    )
+
+
+class LanguageUpdate(LanguageCreate):
+    pass
+
+
+class AdminUsersResponse(BaseModel):
+
+    items: list[UserResponse]
+
+    total: int
+
+    limit: int
+
+    offset: int
+
+
+class AdminStatisticsResponse(BaseModel):
+
+    users: int
+
+    admins: int
+
+    languages: int
+
+    collections: int
+
+    words: int
+
+    reviews: int

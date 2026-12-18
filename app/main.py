@@ -15,7 +15,7 @@ from app.schemas import LanguageResponse
 
 from fastapi.responses import RedirectResponse
 
-from app.routers import auth, collections, reviews, statistics, words
+from app.routers import admin, auth, collections, reviews, statistics, words
 from app.models import User
 from app.security import get_optional_user
 
@@ -30,6 +30,8 @@ app.include_router(collections.router)
 app.include_router(words.router)
 app.include_router(reviews.router)
 app.include_router(statistics.router)
+app.include_router(admin.router)
+
 
 base_dir = Path(__file__).resolve().parent
 
@@ -235,6 +237,40 @@ def statistics_page(
         name="statistics.html",
         context={
             "title": "Статистика обучения",
+            "user": user
+        },
+        headers={
+            "Cache-Control": "no-store"
+        }
+    )
+
+
+#маршрут административной страницы
+@app.get("/admin")
+def admin_page(
+    request: Request,
+    user: User | None = Depends(get_optional_user)
+):
+
+    if user is None:
+
+        return RedirectResponse(
+            url="/login",
+            status_code=303
+        )
+
+    if user.role != "admin":
+
+        raise HTTPException(
+            status_code=403,
+            detail="Administrator access required"
+        )
+
+    return templates.TemplateResponse(
+        request=request,
+        name="admin.html",
+        context={
+            "title": "Панель администратора",
             "user": user
         },
         headers={
